@@ -11,8 +11,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npm i -g wrangler@4
-          timeout 60 wrangler tail diehao-sync-server --format json > tail.log 2>&1 &
-          sleep 20
+          timeout 90 wrangler tail diehao-sync-server > tail.log 2>&1 &
+          for i in $(seq 1 30); do grep -q Connected tail.log && break; sleep 2; done
+          cat tail.log
           curl -sS -i https://diehao-sync-server.542328430.workers.dev/health || true
           sleep 15
           cat tail.log
