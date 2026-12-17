@@ -11,17 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Wrap errors for debugging
-        run: |
-          python3 - <<'PY'
-          import pathlib
-          p = pathlib.Path('sync-server-cf/src/index.js')
-          s = p.read_text()
-          old = 'return stub.fetch(request);'
-          new = 'try { return await stub.fetch(request); } catch (e) { return new Response(String(e && e.stack || e), {status: 500}); }'
-          assert old in s
-          p.write_text(s.replace(old, new))
-          PY
       - name: Deploy with Wrangler
         working-directory: sync-server-cf
         env:
